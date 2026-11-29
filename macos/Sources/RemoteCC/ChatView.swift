@@ -202,22 +202,8 @@ struct MessagesList: View {
                             .equatable()
                             .id(message.id)
                     }
-                    if let permission = session.permissions.first {
-                        let permissionKey = "permission:" + session.id + ":" + permission.id
-                        if model.deferredPermissionId == permissionKey {
-                            HStack(spacing: 8) {
-                                WorkbenchIcon(symbol: "hand.raised").foregroundStyle(WorkbenchTheme.accent)
-                                Text("\(session.permissions.count) 项权限请求")
-                                Spacer(minLength: 8)
-                                Button("继续处理") { model.showPendingPermission() }.buttonStyle(QuietButtonStyle())
-                            }
-                            .font(WorkbenchMetrics.caption).foregroundStyle(WorkbenchTheme.inkMuted)
-                            .padding(.vertical, 4)
-                        } else {
-                            PermissionCard(permission: permission, sessionId: session.id, pending: session.permissions.count,
-                                           onDefer: { model.deferPermission() }, embedded: true)
-                                .id("permission")
-                        }
+                    if session.permissions.first != nil {
+                        InlinePermissionView(session: session)
                     }
                     if !session.isBusy, session.historyLoaded != false, session.messages.count == 1,
                        session.messages.first?.text?.trimmingCharacters(in: .whitespacesAndNewlines) == "/usage" {
@@ -323,6 +309,32 @@ struct MessagesList: View {
             var transaction = Transaction()
             transaction.disablesAnimations = true
             withTransaction(transaction) { proxy.scrollTo("bottom", anchor: .bottom) }
+        }
+    }
+}
+
+/// Kept as a separate observer so defer/resume redraws only this row, not the transcript.
+private struct InlinePermissionView: View {
+    @EnvironmentObject private var model: AppModel
+    let session: ChatSession
+
+    var body: some View {
+        if let permission = session.permissions.first {
+            let permissionKey = "permission:" + session.id + ":" + permission.id
+            if model.deferredPermissionId == permissionKey {
+                HStack(spacing: 8) {
+                    WorkbenchIcon(symbol: "hand.raised").foregroundStyle(WorkbenchTheme.accent)
+                    Text("\(session.permissions.count) 项权限请求")
+                    Spacer(minLength: 8)
+                    Button("继续处理") { model.showPendingPermission() }.buttonStyle(QuietButtonStyle())
+                }
+                .font(WorkbenchMetrics.caption).foregroundStyle(WorkbenchTheme.inkMuted)
+                .padding(.vertical, 4)
+            } else {
+                PermissionCard(permission: permission, sessionId: session.id, pending: session.permissions.count,
+                               onDefer: { model.deferPermission() }, embedded: true)
+                    .id(permission.id)
+            }
         }
     }
 }
