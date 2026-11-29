@@ -1,6 +1,6 @@
 {
   "name": "remotecc",
-  "version": "0.29.1",
+  "version": "0.29.2",
   "description": "Remote Claude Code client for macOS, Windows and Android over SSH",
   "main": "build/src/main.cjs",
   "author": "Tether",
