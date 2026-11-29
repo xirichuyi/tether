@@ -394,7 +394,12 @@ struct MessageRow: View, Equatable {
     private var userBody: some View {
         VStack(alignment: .trailing, spacing: 6) {
             if let text = message.text, !text.isEmpty {
-                SelectableTranscriptText(text: text, markdown: false, scope: selection)
+                Text(text)
+                    .font(.system(size: 13))
+                    .foregroundStyle(WorkbenchTheme.ink)
+                    .textSelection(.enabled)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 13).padding(.vertical, 9)
                     .background(WorkbenchTheme.userBubble, in: RoundedRectangle(cornerRadius: WorkbenchTheme.Radius.card))
                     .overlay(
