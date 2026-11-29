@@ -6,6 +6,7 @@ import SwiftUI
 enum WorkbenchMetrics {
     static let row: CGFloat = 28
     static let button: CGFloat = 30
+    static let compactButton: CGFloat = 24
     static let header: CGFloat = 42
     static let status: CGFloat = 28
     static let dialogRadius: CGFloat = 16
