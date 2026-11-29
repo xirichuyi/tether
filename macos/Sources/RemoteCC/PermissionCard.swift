@@ -70,14 +70,16 @@ struct PermissionCard: View {
         if permission.kind == "elicitation" { return permission.request?["title"]?.string ?? "需要你的输入" }
         if isQuestion { return "Claude 想确认几个问题" }
         if isPlan { return "Claude 的计划，确认后开始执行" }
-        return permission.title ?? "Claude 请求使用 \(permission.name ?? "工具")"
+        if let title = permission.title?.trimmingCharacters(in: .whitespacesAndNewlines),
+           !title.isEmpty, !title.hasPrefix("Claude 请求使用") { return title }
+        return PermissionPrompt.headline(name: permission.name, input: permission.input)
     }
 
     private var detail: String? {
         if permission.kind == "elicitation" { return permission.request?["serverName"]?.string.map { "来自 MCP 服务 " + $0 } }
-        let description = permission.description?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let description = PermissionPrompt.detail(title: permission.title, description: permission.description)
         let tool = isQuestion || isPlan ? nil : permission.name
-        let parts = [tool, description.isEmpty ? nil : description].compactMap { $0 }
+        let parts = [tool, description].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
@@ -139,7 +141,7 @@ struct PermissionCard: View {
         }
         rules
         if !isQuestion {
-            TextField(isPlan ? "对计划的修改意见（反馈时发给 Claude）" : "补充说明（可选，拒绝时发给 Claude）", text: $reason)
+            TextField(isPlan ? "修改意见（随反馈发送）" : "补充说明（可选，随回复发送）", text: $reason)
                 .textFieldStyle(WorkbenchTextFieldStyle())
         }
         footer {
@@ -160,7 +162,7 @@ struct PermissionCard: View {
         if !lines.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
                 Toggle(isOn: $useRules) {
-                    Text("同时应用以下权限规则").foregroundStyle(WorkbenchTheme.ink)
+                    Text("同时应用这些规则").foregroundStyle(WorkbenchTheme.ink)
                 }
                 VStack(alignment: .leading, spacing: 3) {
                     ForEach(lines, id: \.self) { line in
@@ -178,11 +180,11 @@ struct PermissionCard: View {
                 .font(WorkbenchMetrics.caption)
                 .padding(.leading, 24)
             }
-            .padding(10)
+            .padding(.horizontal, 10).padding(.vertical, 8)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(WorkbenchTheme.surface, in: RoundedRectangle(cornerRadius: WorkbenchTheme.Radius.medium, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: WorkbenchTheme.Radius.medium, style: .continuous)
-                .strokeBorder(useRules ? WorkbenchTheme.accent.opacity(0.6) : WorkbenchTheme.border))
+                .strokeBorder(useRules ? WorkbenchTheme.accent.opacity(0.6) : WorkbenchTheme.border.opacity(0.8)))
         }
     }
 

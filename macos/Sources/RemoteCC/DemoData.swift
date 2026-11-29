@@ -43,7 +43,6 @@ enum DemoData {
             "id": "permission-demo",
             "kind": "permission",
             "name": "Bash",
-            "title": "运行这条命令？",
             "description": "运行测试并生成覆盖率报告",
             "input": ["command": "npm test -- --coverage", "description": "运行测试并生成覆盖率报告"],
             "suggestions": [[

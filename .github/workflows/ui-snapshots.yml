@@ -31,7 +31,7 @@ jobs:
           for scene in chat home connect files diff settings tools account permission; do
             sh macos/scripts/snapshot.sh "$PWD/snapshots/$scene-light" "$scene" light 1280x820 || echo "::warning::$scene light failed"
           done
-          for scene in chat home; do
+          for scene in chat home permission; do
             sh macos/scripts/snapshot.sh "$PWD/snapshots/$scene-dark" "$scene" dark 1280x820 || echo "::warning::$scene dark failed"
           done
           ls -la snapshots
