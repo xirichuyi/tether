@@ -4,7 +4,6 @@ import RemoteCCCore
 /// Only one application sheet can be presented at a time.
 enum AppPresentation: Identifiable {
     case account
-    case permission(session: String, request: String)
     case confirmation(WorkbenchConfirmation)
     case rename(WorkbenchRename)
     case fileName(NamePrompt, Workspace)
@@ -30,7 +29,6 @@ enum AppPresentation: Identifiable {
         case .rewind(let session, let checkpoint): return "rewind:" + session + checkpoint
         case .confirmation(let request): return "confirm:" + request.id.uuidString
         case .rename(let request): return "rename:" + request.id.uuidString
-        case .permission(let session, let request): return "permission:" + session + ":" + request
         case .account: return "account"
         case .accountUsage: return "accountUsage"
         case .worktree: return "worktree"
@@ -53,19 +51,12 @@ enum AppPresentation: Identifiable {
 
 @MainActor
 extension AppModel {
-    /// Derived from the live queue so withdrawn or answered requests cannot leave stale dialogs.
-    var pendingPermissionPresentation: AppPresentation? {
-        guard let session = active, let request = session.permissions.first else { return nil }
-        return .permission(session: session.id, request: request.id)
-    }
+    var effectivePresentation: AppPresentation? { presentation }
 
-    var effectivePresentation: AppPresentation? {
-        if let presentation { return presentation }
-        guard let pending = pendingPermissionPresentation, pending.id != deferredPermissionId else { return nil }
-        return pending
+    func deferPermission() {
+        guard let session = active, let request = session.permissions.first else { return }
+        deferredPermissionId = "permission:" + session.id + ":" + request.id
     }
-
-    func deferPermission() { deferredPermissionId = pendingPermissionPresentation?.id }
     func showPendingPermission() { deferredPermissionId = nil }
 
     var showWorktree: Bool {
@@ -150,13 +141,6 @@ struct AppSheet: View {
             case .rewind(let session, let checkpoint): RewindSheet(sessionId: session, checkpoint: checkpoint)
             case .confirmation(let request): ConfirmationSheet(request: request)
             case .rename(let request): RenameSheet(request: request)
-            case .permission(let sessionId, let requestId):
-                if let session = model.active, session.id == sessionId,
-                   let permission = session.permissions.first(where: { $0.id == requestId }) {
-                    PermissionCard(permission: permission, sessionId: sessionId, pending: session.permissions.count,
-                                   onDefer: { model.deferPermission() })
-                        .frame(width: 560)
-                }
             case .account: AccountStatusSheet(store: model.accountStore)
             case .accountUsage: AccountUsageSheet()
             case .worktree: WorktreeSheet()

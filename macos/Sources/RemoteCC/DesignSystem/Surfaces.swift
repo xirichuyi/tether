@@ -20,7 +20,7 @@ extension View {
 }
 
 extension View {
-    /// Raised popup card for in-app dialogs such as permission requests.
+    /// Raised popup card for in-app dialogs.
     func workbenchDialogSurface() -> some View {
         self.background(WorkbenchTheme.popup)
             .clipShape(RoundedRectangle(cornerRadius: WorkbenchMetrics.dialogRadius))

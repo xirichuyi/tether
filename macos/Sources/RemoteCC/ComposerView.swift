@@ -55,18 +55,6 @@ struct ComposerArea: View {
             }
             if let session = model.active {
                 todoStrip(session)
-                if let permission = session.permissions.first {
-                    HStack(spacing: 8) {
-                        WorkbenchIcon(symbol: "hand.raised")
-                        Text("等待确认 · \(permission.title ?? permission.name ?? "远端请求")")
-                            .lineLimit(1).truncationMode(.middle)
-                        Spacer(minLength: 8)
-                        Button("查看 \(session.permissions.count) 项请求") { model.showPendingPermission() }
-                            .buttonStyle(WorkbenchButtonStyle())
-                    }
-                    .font(WorkbenchMetrics.caption).foregroundStyle(WorkbenchTheme.inkMuted)
-                    .padding(10).background(WorkbenchTheme.surface, in: RoundedRectangle(cornerRadius: WorkbenchTheme.Radius.medium))
-                }
                 queue(session)
             }
             if !completions.isEmpty { commandMenu }

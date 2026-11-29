@@ -6,7 +6,7 @@ import RemoteCCCore
 
 /// One request from the remote Claude that waits for the user: a tool approval, an
 /// AskUserQuestion, a plan, or an MCP form. The application presentation layer supplies
-/// the shared dialog surface; this view supplies its heading, fields and actions.
+/// embedded in the conversation; this view supplies its heading, fields and actions.
 struct PermissionCard: View {
     @EnvironmentObject private var model: AppModel
     let permission: PermissionRequest
@@ -16,6 +16,8 @@ struct PermissionCard: View {
     var pending = 1
     var onDefer: (() -> Void)? = nil
     var onAnswer: ((JSON) async throws -> Void)? = nil
+    /// Embedded in the transcript instead of presented as a separate dialog.
+    var embedded = false
     @State private var answers: [String: QuestionAnswer] = [:]
     @State private var reason = ""
     @State private var useRules = false
@@ -29,13 +31,13 @@ struct PermissionCard: View {
     private var isPlan: Bool { permission.name == "ExitPlanMode" }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: WorkbenchTheme.Space.m) {
+        VStack(alignment: .leading, spacing: embedded ? 10 : WorkbenchTheme.Space.m) {
             header
             Group {
                 if permission.kind == "elicitation" { elicitation } else { approval }
             }.disabled(sending || offline)
         }
-        .padding(WorkbenchTheme.Space.l)
+        .padding(embedded ? 0 : WorkbenchTheme.Space.l)
         .frame(maxWidth: .infinity, alignment: .leading)
         .workbenchPanel()
         .task(id: sending) {
@@ -53,8 +55,8 @@ struct PermissionCard: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(headline).font(WorkbenchMetrics.sheetTitle)
-            if let detail { Text(detail).font(WorkbenchMetrics.caption).foregroundStyle(WorkbenchTheme.inkMuted) }
+            Text(headline).font(embedded ? .system(size: 14, weight: .semibold) : WorkbenchMetrics.sheetTitle)
+            if !embedded, let detail { Text(detail).font(WorkbenchMetrics.caption).foregroundStyle(WorkbenchTheme.inkMuted) }
             if pending > 1 {
                 Text("还有 \(pending - 1) 项待确认").font(WorkbenchMetrics.caption).foregroundStyle(WorkbenchTheme.inkMuted)
             }
@@ -81,8 +83,8 @@ struct PermissionCard: View {
 
     /// Status on the left, actions on the right, separated from the content by a hairline.
     private func footer<Actions: View>(@ViewBuilder _ actions: () -> Actions) -> some View {
-        VStack(spacing: WorkbenchTheme.Space.m) {
-            Rectangle().fill(WorkbenchTheme.separator).frame(height: 1)
+        VStack(spacing: embedded ? 8 : WorkbenchTheme.Space.m) {
+            if !embedded { Rectangle().fill(WorkbenchTheme.separator).frame(height: 1) }
             HStack(spacing: 8) {
                 if sending {
                     ProgressView().controlSize(.mini)
@@ -162,7 +164,7 @@ struct PermissionCard: View {
         }
     }
 
-    /// Keep the consent choice compact while leaving the effected rule visible to every user.
+    /// Keep the consent choice compact while leaving the affected rule visible to every user.
     @ViewBuilder private var rules: some View {
         let lines = PermissionRules.lines(permission.suggestions)
         if !lines.isEmpty {
