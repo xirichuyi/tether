@@ -101,7 +101,7 @@ struct ComposerArea: View {
                     .frame(width: 54, height: 2)
                     .offset(x: 14, y: -1)
             }
-            .shadow(color: WorkbenchTheme.shadow.opacity(0.12), radius: 8, y: 3)
+            .shadow(color: WorkbenchTheme.shadow.opacity(0.08), radius: 5, y: 2)
 
             .onDrop(of: [.fileURL], isTargeted: $dropTarget) { providers in
                 guard model.isConnected else { model.show("先连接服务器，再附加文件"); return false }
