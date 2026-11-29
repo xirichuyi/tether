@@ -54,12 +54,8 @@ struct PermissionCard: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
-            if let onDefer {
-                SheetHeading(title: headline, subtitle: detail ?? "", closeTitle: "稍后处理", close: onDefer)
-            } else {
-                Text(headline).font(.system(size: 14, weight: .semibold))
-                if let detail { Text(detail).font(WorkbenchMetrics.caption).foregroundStyle(WorkbenchTheme.inkMuted) }
-            }
+            Text(headline).font(WorkbenchMetrics.sheetTitle)
+            if let detail { Text(detail).font(WorkbenchMetrics.caption).foregroundStyle(WorkbenchTheme.inkMuted) }
             if pending > 1 {
                 Text("还有 \(pending - 1) 项待确认").font(WorkbenchMetrics.caption).foregroundStyle(WorkbenchTheme.inkMuted)
             }
@@ -98,7 +94,7 @@ struct PermissionCard: View {
                     Label("未连接，连接后才能回答", systemImage: "network.slash").font(WorkbenchMetrics.caption).foregroundStyle(WorkbenchTheme.inkMuted)
                 }
                 Spacer(minLength: 8)
-                if let onDefer { Button("稍后处理", action: onDefer).buttonStyle(WorkbenchButtonStyle()) }
+                if let onDefer { Button("稍后处理", action: onDefer).buttonStyle(QuietButtonStyle()) }
                 actions()
             }
         }
@@ -150,15 +146,17 @@ struct PermissionCard: View {
         rules
         if !isQuestion {
             TextField(isPlan ? "对计划的修改意见（反馈时发给 Claude）" : "补充说明（可选，拒绝时发给 Claude）", text: $reason)
-                .textFieldStyle(WorkbenchTextFieldStyle())
+                .textFieldStyle(.plain).font(WorkbenchMetrics.ui)
+                .padding(.vertical, 6)
+                .overlay(alignment: .bottom) { Rectangle().fill(WorkbenchTheme.separator).frame(height: 1) }
         }
         footer {
             if isPlan {
                 Button("反馈修改意见") { submit(["allow": false, "reason": .string(reason)]) }
-                    .buttonStyle(WorkbenchButtonStyle())
+                    .buttonStyle(QuietButtonStyle())
                     .disabled(reason.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
-            Button("拒绝") { submit(["allow": false, "reason": .string(reason)]) }.buttonStyle(WorkbenchButtonStyle())
+            Button("拒绝") { submit(["allow": false, "reason": .string(reason)]) }.buttonStyle(QuietButtonStyle())
             Button(isQuestion ? "提交回答" : isPlan ? "开始执行" : useRules ? "允许并应用规则" : "允许这一次") { allow() }
                 .buttonStyle(WorkbenchButtonStyle(prominent: true))
         }

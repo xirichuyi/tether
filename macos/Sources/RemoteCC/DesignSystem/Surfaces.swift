@@ -27,7 +27,7 @@ extension View {
             .overlay(
                 RoundedRectangle(cornerRadius: WorkbenchMetrics.dialogRadius).strokeBorder(WorkbenchTheme.popupBorder)
             )
-            .shadow(color: WorkbenchTheme.shadow, radius: 24, y: 10)
+            .shadow(color: WorkbenchTheme.shadow.opacity(0.75), radius: 12, y: 4)
     }
 
     func workbenchPanel() -> some View {

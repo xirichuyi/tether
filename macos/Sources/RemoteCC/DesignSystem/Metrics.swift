@@ -8,7 +8,7 @@ enum WorkbenchMetrics {
     static let button: CGFloat = 30
     static let header: CGFloat = 42
     static let status: CGFloat = 28
-    static let dialogRadius: CGFloat = 16
+    static let dialogRadius: CGFloat = 10
     static let ui = Font.system(size: 13.5)
     static let caption = Font.system(size: 12.5)
     /// Serif display type is reserved for empty states and home, echoing the product's editorial identity.
