@@ -141,7 +141,7 @@ struct PermissionCard: View {
         }
         rules
         if !isQuestion {
-            TextField(isPlan ? "修改意见（随反馈发送）" : "补充说明（可选，随回复发送）", text: $reason)
+            TextField(isPlan ? "对计划的修改意见（反馈时发给 Claude）" : "补充说明（可选，拒绝时发给 Claude）", text: $reason)
                 .textFieldStyle(WorkbenchTextFieldStyle())
         }
         footer {
