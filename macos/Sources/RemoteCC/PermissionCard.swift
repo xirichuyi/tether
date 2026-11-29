@@ -19,7 +19,6 @@ struct PermissionCard: View {
     @State private var answers: [String: QuestionAnswer] = [:]
     @State private var reason = ""
     @State private var useRules = false
-    @State private var showRawRules = false
     @State private var sending = false
     @State private var error = ""
     @State private var form: [String: JSON] = [:]
@@ -73,7 +72,8 @@ struct PermissionCard: View {
 
     private var detail: String? {
         if permission.kind == "elicitation" { return permission.request?["serverName"]?.string.map { "来自 MCP 服务 " + $0 } }
-        let description = PermissionPrompt.detail(title: permission.title, description: permission.description)
+        var description = PermissionPrompt.detail(title: permission.title, description: permission.description)
+        if description == permission.input?["description"]?.string { description = nil }
         let tool = isQuestion || isPlan ? nil : permission.name
         let parts = [tool, description].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
@@ -144,8 +144,8 @@ struct PermissionCard: View {
             }
         }
         rules
-        if !isQuestion {
-            TextField(isPlan ? "对计划的修改意见（反馈时发给 Claude）" : "补充说明（可选，拒绝时发给 Claude）", text: $reason)
+        if isPlan {
+            TextField("对计划的修改意见（反馈时发给 Claude）", text: $reason)
                 .textFieldStyle(.plain).font(WorkbenchMetrics.ui)
                 .padding(.vertical, 6)
                 .overlay(alignment: .bottom) { Rectangle().fill(WorkbenchTheme.separator).frame(height: 1) }
@@ -162,30 +162,26 @@ struct PermissionCard: View {
         }
     }
 
-    /// The remote's suggested rules in words, with the raw updates one click away.
+    /// Suggested rules stay to one consent line whenever possible.
     @ViewBuilder private var rules: some View {
         let lines = PermissionRules.lines(permission.suggestions)
         if !lines.isEmpty {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 4) {
                 Toggle(isOn: $useRules) {
-                    Text("同时应用这些规则").foregroundStyle(WorkbenchTheme.ink)
-                }
-                VStack(alignment: .leading, spacing: 3) {
-                    ForEach(lines, id: \.self) { line in
-                        HStack(alignment: .firstTextBaseline, spacing: 6) {
-                            WorkbenchIcon(symbol: line.widens ? "checkmark.shield" : "shield")
-                                .foregroundStyle(line.widens ? WorkbenchTheme.warning : WorkbenchTheme.inkMuted)
-                            Text(line.action).foregroundStyle(WorkbenchTheme.ink).textSelection(.enabled)
-                            Text("· " + line.scope).foregroundStyle(WorkbenchTheme.inkMuted)
-                        }
+                    if lines.count == 1, let line = lines.first {
+                        Text(line.action + " · " + line.scope).foregroundStyle(WorkbenchTheme.ink)
+                    } else {
+                        Text("同时应用 \(lines.count) 条权限规则").foregroundStyle(WorkbenchTheme.ink)
                     }
-                    Button(showRawRules ? "隐藏原始规则" : "查看原始规则") { showRawRules.toggle() }
-                        .buttonStyle(.link).font(.system(size: 11))
-                    if showRawRules { CodeBlock(text: permission.suggestions?.text(pretty: true) ?? "", color: WorkbenchTheme.inkMuted) }
                 }
-                .font(WorkbenchMetrics.caption)
-                .padding(.leading, 24)
+                if lines.count > 1 {
+                    ForEach(lines, id: \.self) { line in
+                        Text(line.action + " · " + line.scope)
+                            .font(WorkbenchMetrics.caption).foregroundStyle(WorkbenchTheme.inkMuted).padding(.leading, 24)
+                    }
+                }
             }
+            .font(WorkbenchMetrics.caption)
             .padding(.vertical, 2)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
