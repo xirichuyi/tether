@@ -381,6 +381,7 @@ struct MessageRow: View, Equatable {
     var showHeader = true
     let actions: FileActions
     private var model: AppModel? { actions.model }
+    @Environment(\.transcriptSelection) private var selection
 
 
     static func == (a: MessageRow, b: MessageRow) -> Bool { a.busy == b.busy && a.sessionStatus == b.sessionStatus && a.showHeader == b.showHeader && a.message == b.message && a.actions.connected == b.actions.connected }
@@ -393,12 +394,7 @@ struct MessageRow: View, Equatable {
     private var userBody: some View {
         VStack(alignment: .trailing, spacing: 6) {
             if let text = message.text, !text.isEmpty {
-                Text(text)
-                    .font(.system(size: 13))
-                    .foregroundStyle(WorkbenchTheme.ink)
-                    .textSelection(.enabled)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
+                SelectableTranscriptText(text: text, markdown: false, scope: selection)
                     .padding(.horizontal, 13).padding(.vertical, 9)
                     .background(WorkbenchTheme.userBubble, in: RoundedRectangle(cornerRadius: WorkbenchTheme.Radius.card))
                     .overlay(

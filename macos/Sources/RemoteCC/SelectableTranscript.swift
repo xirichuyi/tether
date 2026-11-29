@@ -165,10 +165,11 @@ struct SelectableTranscriptText: NSViewRepresentable {
         let proposed = proposal.width ?? 600
         let available = max(1, floor(proposed.isFinite ? proposed : 600))
         if context.coordinator.measuredWidth == available { return context.coordinator.measuredSize }
+        let content = attributed ?? Self.render(text, markdown: markdown)
         let width: CGFloat
         if markdown { width = available }
         else {
-            let natural = view.attributedString().boundingRect(with: NSSize(width: available, height: .greatestFiniteMagnitude), options: [.usesLineFragmentOrigin, .usesFontLeading]).width
+            let natural = content.boundingRect(with: NSSize(width: available, height: .greatestFiniteMagnitude), options: [.usesLineFragmentOrigin, .usesFontLeading]).width
             width = min(available, ceil(natural) + 2)
         }
         view.textContainer?.containerSize = NSSize(width: width, height: .greatestFiniteMagnitude)
@@ -176,7 +177,7 @@ struct SelectableTranscriptText: NSViewRepresentable {
         layout.ensureLayout(for: container)
         // TextKit can report an empty used rect before the first real window layout. Measure the
         // attributed text directly as a floor so short user messages never collapse into a strip.
-        let measured = view.attributedString().boundingRect(
+        let measured = content.boundingRect(
             with: NSSize(width: width, height: .greatestFiniteMagnitude),
             options: [.usesLineFragmentOrigin, .usesFontLeading])
         let height = max(ceil(layout.usedRect(for: container).height), ceil(measured.height))
