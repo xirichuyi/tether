@@ -94,7 +94,7 @@ struct PermissionCard: View {
                     Label("未连接，连接后才能回答", systemImage: "network.slash").font(WorkbenchMetrics.caption).foregroundStyle(WorkbenchTheme.inkMuted)
                 }
                 Spacer(minLength: 8)
-                if let onDefer { Button("稍后处理", action: onDefer).buttonStyle(QuietButtonStyle()) }
+                if let onDefer { Button("稍后处理", action: onDefer).buttonStyle(QuietButtonStyle()).keyboardShortcut(.cancelAction).disabled(false) }
                 actions()
             }
         }
