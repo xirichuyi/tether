@@ -184,7 +184,7 @@ struct MachineHomeView: View {
             }
             .padding(.vertical, 2)
         }
-        .buttonStyle(WorkbenchIndexRowStyle())
+        .buttonStyle(WorkbenchIndexRowStyle(separatorInset: 36))
     }
 }
 

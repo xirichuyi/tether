@@ -38,13 +38,15 @@ private struct SidebarNavigationBody: View {
 
 /// An editorial index row: hairline separation, sharp hover feedback and no card chrome.
 struct WorkbenchIndexRowStyle: ButtonStyle {
+    var separatorInset: CGFloat = 6
     func makeBody(configuration: Configuration) -> some View {
-        WorkbenchIndexRowBody(configuration: configuration)
+        WorkbenchIndexRowBody(configuration: configuration, separatorInset: separatorInset)
     }
 }
 
 private struct WorkbenchIndexRowBody: View {
     let configuration: ButtonStyleConfiguration
+    let separatorInset: CGFloat
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var hovered = false
 
@@ -55,7 +57,7 @@ private struct WorkbenchIndexRowBody: View {
             .contentShape(Rectangle())
             .background(hovered ? WorkbenchTheme.hover : .clear)
             .overlay(alignment: .bottom) {
-                Rectangle().fill(WorkbenchTheme.separator).frame(height: 1).padding(.leading, 28)
+                Rectangle().fill(WorkbenchTheme.separator).frame(height: 1).padding(.leading, separatorInset)
             }
             .opacity(configuration.isPressed ? 0.68 : 1)
             .onHover { hovered = $0 }

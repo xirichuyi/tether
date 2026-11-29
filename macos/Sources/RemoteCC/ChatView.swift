@@ -134,7 +134,7 @@ struct WelcomeView: View {
                     .foregroundStyle(WorkbenchTheme.inkDim)
             }
         }
-        .buttonStyle(WorkbenchIndexRowStyle())
+        .buttonStyle(WorkbenchIndexRowStyle(separatorInset: 36))
     }
 }
 
