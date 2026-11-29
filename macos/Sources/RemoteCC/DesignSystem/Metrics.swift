@@ -12,7 +12,7 @@ enum WorkbenchMetrics {
     static let ui = Font.system(size: 13.5)
     static let caption = Font.system(size: 12.5)
     /// Serif display type is reserved for empty states and home, echoing the product's editorial identity.
-    static let display = Font.system(size: 30, weight: .semibold, design: .serif)
+    static let display = Font.system(size: 34, weight: .semibold, design: .serif)
     static let sectionTitle = Font.system(size: 17, weight: .semibold, design: .serif)
     static let sheetTitle = Font.system(size: 16, weight: .semibold, design: .serif)
     // Winc theme.rs: SETTINGS_HEADER / PAD / CONTROL_H and DIALOG_LABEL_GAP.

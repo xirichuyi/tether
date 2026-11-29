@@ -182,6 +182,7 @@ struct MachineHomeView: View {
                     .font(.caption2)
                     .foregroundStyle(WorkbenchTheme.inkDim)
             }
+            .padding(.vertical, 2)
         }
         .buttonStyle(WorkbenchIndexRowStyle())
     }
