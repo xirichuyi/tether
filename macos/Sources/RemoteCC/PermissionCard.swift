@@ -131,7 +131,15 @@ struct PermissionCard: View {
                 if let subject = view.subject, permission.name != "Bash" {
                     Text(subject).font(WorkbenchMetrics.caption).foregroundStyle(WorkbenchTheme.inkMuted).textSelection(.enabled)
                 }
-                if let body = view.body {
+                if case .command(let command)? = view.body {
+                    ScrollView {
+                        Text(command)
+                            .font(.system(size: 12, design: .monospaced)).lineSpacing(3)
+                            .foregroundStyle(WorkbenchTheme.ink).textSelection(.enabled)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .frame(maxHeight: 160).fixedSize(horizontal: false, vertical: true)
+                } else if let body = view.body {
                     ScrollView { ToolBodyView(body: body, actions: actions).frame(maxWidth: .infinity, alignment: .leading) }
                         .frame(maxHeight: 260).fixedSize(horizontal: false, vertical: true)
                 } else if view.file == nil && view.subject == nil {
@@ -180,11 +188,8 @@ struct PermissionCard: View {
                 .font(WorkbenchMetrics.caption)
                 .padding(.leading, 24)
             }
-            .padding(.horizontal, 10).padding(.vertical, 8)
+            .padding(.vertical, 2)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(WorkbenchTheme.surface, in: RoundedRectangle(cornerRadius: WorkbenchTheme.Radius.medium, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: WorkbenchTheme.Radius.medium, style: .continuous)
-                .strokeBorder(useRules ? WorkbenchTheme.accent.opacity(0.6) : WorkbenchTheme.border.opacity(0.8)))
         }
     }
 
