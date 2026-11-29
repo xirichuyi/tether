@@ -110,7 +110,7 @@
         static let daylight = ThemePalette(
             id: "daylight", name: "明亮", dark: false,
             frame: hex(0xE8E5DD), card: hex(0xFAF8F5), popup: hex(0xFDFDFC),
-            text: hex(0x252C29), textMuted: hex(0x69776F), textDim: hex(0x9BA29A),
+            text: hex(0x252C29), textMuted: hex(0x65736C), textDim: hex(0x9BA29A),
             accent: hex(0x415D50), accentFill: hex(0x415D50), selection: hex(0xDCE7DD),
             gutter: hex(0xA7AEA6), gutterActive: hex(0x626C64), error: hex(0xB94334), warning: hex(0x8F6508),
             gitModified: hex(0x3D6D99), gitAdded: hex(0x35765A), gitRemoved: hex(0xAE4B38), gitConflict: hex(0x875284),
