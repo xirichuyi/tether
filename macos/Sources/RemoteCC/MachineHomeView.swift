@@ -69,23 +69,20 @@ struct MachineHomeView: View {
                 }
             }
             MachineHealthBanner()
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 10) { startActions }
-                VStack(spacing: 8) { startActions }
-            }
-            .disabled(!model.isConnected)
-            .opacity(model.isConnected ? 1 : 0.45)
+            VStack(spacing: 0) { startActions }
+                .disabled(!model.isConnected)
+                .opacity(model.isConnected ? 1 : 0.45)
         }
     }
 
     @ViewBuilder private var startActions: some View {
         startAction(
-            title: "在主目录开始", detail: "直接使用这台机器的主目录", icon: "house",
+            title: "在主目录开始", icon: "house",
             prominent: model.isConnected && recent.isEmpty
         ) {
             model.perform { try await model.chooseProject("~") }
         }
-        startAction(title: "打开项目", detail: "浏览或新建远端文件夹", icon: "folder.badge.plus") {
+        startAction(title: "打开项目", icon: "folder.badge.plus") {
             model.openProjectPicker()
         }
     }
@@ -169,32 +166,24 @@ struct MachineHomeView: View {
     }
 
     private func startAction(
-        title: String, detail: String, icon: String, prominent: Bool = false,
+        title: String, icon: String, prominent: Bool = false,
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
-            HStack(spacing: 10) {
+            HStack(spacing: 12) {
                 WorkbenchIcon(symbol: icon)
                     .foregroundStyle(prominent ? WorkbenchTheme.accent : WorkbenchTheme.inkMuted)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(title)
-                        .font(WorkbenchMetrics.ui.weight(.medium))
-                        .foregroundStyle(WorkbenchTheme.ink)
-                    Text(detail)
-                        .font(WorkbenchMetrics.caption)
-                        .foregroundStyle(WorkbenchTheme.inkMuted)
-                        .lineLimit(1)
-                }
-                Spacer(minLength: 6)
+                    .frame(width: 18)
+                Text(title)
+                    .font(WorkbenchMetrics.ui.weight(.medium))
+                    .foregroundStyle(WorkbenchTheme.ink)
+                Spacer(minLength: 12)
                 Image(systemName: "chevron.right")
                     .font(.caption2)
                     .foregroundStyle(WorkbenchTheme.inkDim)
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 10)
-            .frame(maxWidth: .infinity, minHeight: 58, alignment: .leading)
         }
-        .buttonStyle(WorkbenchCardButtonStyle(prominent: prominent))
+        .buttonStyle(WorkbenchIndexRowStyle())
     }
 }
 

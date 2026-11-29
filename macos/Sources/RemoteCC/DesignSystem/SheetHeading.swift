@@ -9,7 +9,7 @@ struct SheetHeading: View {
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 7) {
-                Text(title).font(.system(size: 14, weight: .semibold))
+                Text(title).font(WorkbenchMetrics.sheetTitle)
                 if !subtitle.isEmpty {
                     Text(subtitle).font(.callout).foregroundStyle(WorkbenchTheme.inkMuted).fixedSize(
                         horizontal: false, vertical: true)
