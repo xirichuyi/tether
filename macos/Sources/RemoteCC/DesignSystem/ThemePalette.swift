@@ -91,7 +91,7 @@
             gutter: hex(0x4B5750), gutterActive: hex(0xAAB5AC), error: hex(0xE98978), warning: hex(0xD8B56E),
             gitModified: hex(0x7EA6C8), gitAdded: hex(0x72B995), gitRemoved: hex(0xD98773), gitConflict: hex(0xC79BCE),
             syntax: syntaxColors([
-                0xD4D8DF, 0xD7915C, 0x6DDAD6, 0x75B18B, 0xC28EC4, 0x7F8796, 0x6FB7F0, 0xE4CF7A, 0xF9AEB9,
+                0xD6DDD7, 0xD7915C, 0x6DDAD6, 0x75B18B, 0xC28EC4, 0x7D8B82, 0x6FB7F0, 0xE4CF7A, 0xF9AEB9,
             ]))
 
         /// Softer dark for lit rooms: one step lighter, lower contrast.
@@ -115,7 +115,7 @@
             gutter: hex(0xA7AEA6), gutterActive: hex(0x626C64), error: hex(0xB94334), warning: hex(0x8F6508),
             gitModified: hex(0x3D6D99), gitAdded: hex(0x35765A), gitRemoved: hex(0xAE4B38), gitConflict: hex(0x875284),
             syntax: syntaxColors([
-                0x24272E, 0xA43E3A, 0x156686, 0x1D691A, 0x58309D, 0x6B717D, 0x0A59CA, 0x574504, 0x7E2166,
+                0x252C29, 0xA43E3A, 0x156686, 0x1D691A, 0x58309D, 0x65736C, 0x0A59CA, 0x574504, 0x7E2166,
             ]))
 
         /// Warm paper light.
