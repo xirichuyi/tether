@@ -83,21 +83,25 @@ struct PermissionCard: View {
 
     /// Status on the left, actions on the right, separated from the content by a hairline.
     private func footer<Actions: View>(@ViewBuilder _ actions: () -> Actions) -> some View {
-        VStack(spacing: embedded ? 8 : WorkbenchTheme.Space.m) {
+        let actionsLead = embedded && !sending && error.isEmpty && !offline
+        return VStack(spacing: embedded ? 8 : WorkbenchTheme.Space.m) {
             if !embedded { Rectangle().fill(WorkbenchTheme.separator).frame(height: 1) }
             HStack(spacing: 8) {
-                if sending {
-                    ProgressView().controlSize(.mini)
-                    Text("正在提交…").font(WorkbenchMetrics.caption).foregroundStyle(WorkbenchTheme.inkMuted)
-                } else if !error.isEmpty {
-                    Label(error, systemImage: "exclamationmark.circle").font(WorkbenchMetrics.caption).foregroundStyle(WorkbenchTheme.error)
-                        .lineLimit(2).fixedSize(horizontal: false, vertical: true)
-                } else if offline {
-                    Label("未连接，连接后才能回答", systemImage: "network.slash").font(WorkbenchMetrics.caption).foregroundStyle(WorkbenchTheme.inkMuted)
+                if !actionsLead {
+                    if sending {
+                        ProgressView().controlSize(.mini)
+                        Text("正在提交…").font(WorkbenchMetrics.caption).foregroundStyle(WorkbenchTheme.inkMuted)
+                    } else if !error.isEmpty {
+                        Label(error, systemImage: "exclamationmark.circle").font(WorkbenchMetrics.caption).foregroundStyle(WorkbenchTheme.error)
+                            .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                    } else if offline {
+                        Label("未连接，连接后才能回答", systemImage: "network.slash").font(WorkbenchMetrics.caption).foregroundStyle(WorkbenchTheme.inkMuted)
+                    }
+                    Spacer(minLength: 8)
                 }
-                Spacer(minLength: 8)
                 if let onDefer { Button("稍后处理", action: onDefer).buttonStyle(QuietButtonStyle()).keyboardShortcut(.cancelAction).disabled(false) }
                 actions()
+                if actionsLead { Spacer(minLength: 8) }
             }
         }
     }

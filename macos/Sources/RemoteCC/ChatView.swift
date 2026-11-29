@@ -464,10 +464,9 @@ struct MessageRow: View, Equatable {
                 ReplyFailureView(error: error, canEdit: model?.active?.isBusy != true, edit: restoreRequest)
             }
             ZStack(alignment: .leading) {
-                if busy && message.error == nil && !hasInlineProgress {
+                if busy && sessionStatus != "permission" && message.error == nil && !hasInlineProgress {
                     HStack(spacing: 8) {
-                        if sessionStatus == "permission" { Image(systemName: "hand.raised").foregroundStyle(WorkbenchTheme.accent) }
-                        else { ProgressView().controlSize(.mini) }
+                        ProgressView().controlSize(.mini)
                         Text(message.activity ?? activityLabel).font(.callout).foregroundStyle(WorkbenchTheme.inkMuted)
                     }.accessibilityElement(children: .combine)
                 } else if !busy {
@@ -476,7 +475,7 @@ struct MessageRow: View, Equatable {
                         MessageFooter(message: message, model: model)
                     }
                 }
-            }.frame(height: 28, alignment: .leading)
+            }.frame(height: busy && sessionStatus == "permission" ? 0 : 28, alignment: .leading)
 
         }
     }
