@@ -178,6 +178,7 @@ final class AppModel: ObservableObject {
                 let streaming = scene == "stream"
                 if streaming { examples.insert(DemoStream.session(), at: 0) }
                 if scene.hasPrefix("markdown") { examples.insert(DemoData.markdownSession(), at: 0) }
+                if scene == "permission" { examples[0].permissions = [DemoData.permissionRequest()] }
                 store.save(examples); store.flush()
                 let resources = try ServerResources(directory: Bundle.main.resourceURL!.appendingPathComponent("server"))
                 let agents = AgentClient(launcher: DemoLauncher(), resources: resources)

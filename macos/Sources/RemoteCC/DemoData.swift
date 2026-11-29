@@ -32,6 +32,24 @@ enum DemoData {
     private static func decode<T: Decodable>(_ value: [String: Any]) -> T {
         try! JSONDecoder().decode(T.self, from: JSONSerialization.data(withJSONObject: value))
     }
+
+    /// A realistic approval request for the permission dialog snapshot.
+    static func permissionRequest() -> PermissionRequest {
+        decode([
+            "id": "permission-demo",
+            "kind": "permission",
+            "name": "Bash",
+            "title": "运行这条命令？",
+            "description": "运行测试并生成覆盖率报告",
+            "input": ["command": "npm test -- --coverage", "description": "运行测试并生成覆盖率报告"],
+            "suggestions": [[
+                "type": "addRules",
+                "behavior": "allow",
+                "destination": "localSettings",
+                "rules": [["toolName": "Bash", "ruleContent": "npm test:*"]],
+            ]],
+        ])
+    }
     private static let root = "/workspace/web-app"
     private static func entry(_ relative: String, directory: Bool = false, size: Int = 1200) -> FileEntry {
         decode(["path": root + "/" + relative, "name": (relative as NSString).lastPathComponent, "size": size, "directory": directory])
