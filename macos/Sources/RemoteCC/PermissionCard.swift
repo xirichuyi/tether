@@ -162,14 +162,20 @@ struct PermissionCard: View {
         }
     }
 
-    /// Keep the consent choice to one short line; exact rule text remains available as tooltip.
+    /// Keep the consent choice compact while leaving the effected rule visible to every user.
     @ViewBuilder private var rules: some View {
         let lines = PermissionRules.lines(permission.suggestions)
         if !lines.isEmpty {
-            Toggle("以后自动允许", isOn: $useRules)
-                .font(WorkbenchMetrics.caption)
-                .help(lines.map { $0.action + " · " + $0.scope }.joined(separator: "\n"))
-                .frame(maxWidth: .infinity, alignment: .leading)
+            VStack(alignment: .leading, spacing: 3) {
+                Toggle(lines.count == 1 ? (lines.first?.action ?? "以后自动允许") : "以后自动允许 \(lines.count) 类操作", isOn: $useRules)
+                    .font(WorkbenchMetrics.caption)
+                if lines.count > 1 {
+                    ForEach(lines, id: \.self) { line in
+                        Text(line.action).font(WorkbenchMetrics.caption).foregroundStyle(WorkbenchTheme.inkMuted).padding(.leading, 24)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
