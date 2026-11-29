@@ -34,8 +34,8 @@ struct ConnectSheet: View {
             if machine == nil {
                 HStack {
                     connectionField("连接码", text: $code, prompt: "cm1.…")
-                    Button { code = NSPasteboard.general.string(forType: .string) ?? "" } label: { Image(systemName: "doc.on.clipboard") }
-                        .buttonStyle(WorkbenchButtonStyle()).help("粘贴连接码").accessibilityLabel("粘贴连接码")
+                    Button { code = NSPasteboard.general.string(forType: .string) ?? "" } label: { WorkbenchIcon(symbol: "doc.on.clipboard") }
+                        .buttonStyle(WorkbenchIconButtonStyle(size: 28)).help("粘贴连接码").accessibilityLabel("粘贴连接码")
                 }
             }
             if !usingCode { VStack(alignment: .leading, spacing: 12) {
