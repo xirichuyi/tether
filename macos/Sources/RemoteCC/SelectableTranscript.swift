@@ -174,7 +174,13 @@ struct SelectableTranscriptText: NSViewRepresentable {
         view.textContainer?.containerSize = NSSize(width: width, height: .greatestFiniteMagnitude)
         guard let container = view.textContainer, let layout = view.layoutManager else { return nil }
         layout.ensureLayout(for: container)
-        let size = CGSize(width: width, height: ceil(layout.usedRect(for: container).height) + 2)
+        // TextKit can report an empty used rect before the first real window layout. Measure the
+        // attributed text directly as a floor so short user messages never collapse into a strip.
+        let measured = view.attributedString().boundingRect(
+            with: NSSize(width: width, height: .greatestFiniteMagnitude),
+            options: [.usesLineFragmentOrigin, .usesFontLeading])
+        let height = max(ceil(layout.usedRect(for: container).height), ceil(measured.height))
+        let size = CGSize(width: width, height: height + 2)
         context.coordinator.measuredWidth = available
         context.coordinator.measuredSize = size
         return size
