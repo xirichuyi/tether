@@ -88,14 +88,20 @@ struct ComposerArea: View {
             }
             .padding(.horizontal, 14).padding(.top, 12).padding(.bottom, 10)
             .background {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .fill(WorkbenchTheme.popup)
             }
             .overlay(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .strokeBorder(dropTarget ? WorkbenchTheme.accent : WorkbenchTheme.border.opacity(0.75))
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .strokeBorder(dropTarget ? WorkbenchTheme.accent : WorkbenchTheme.border.opacity(0.8))
             )
-            .shadow(color: WorkbenchTheme.shadow.opacity(0.22), radius: 14, y: 5)
+            .overlay(alignment: .topLeading) {
+                RoundedRectangle(cornerRadius: 1)
+                    .fill(dropTarget || canSend ? WorkbenchTheme.accent : .clear)
+                    .frame(width: 54, height: 2)
+                    .offset(x: 14, y: -1)
+            }
+            .shadow(color: WorkbenchTheme.shadow.opacity(0.12), radius: 8, y: 3)
 
             .onDrop(of: [.fileURL], isTargeted: $dropTarget) { providers in
                 guard model.isConnected else { model.show("先连接服务器，再附加文件"); return false }

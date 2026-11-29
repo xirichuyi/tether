@@ -86,24 +86,26 @@ struct WelcomeView: View {
         GeometryReader { geometry in
             ScrollView {
                 VStack(spacing: 0) {
-                    Spacer(minLength: 56)
+                    Spacer(minLength: 48)
                     VStack(spacing: 30) {
-                        VStack(spacing: 12) {
-                            BrandIcon(size: 46)
+                        VStack(spacing: 10) {
+                            BrandIcon(size: 42)
                             Text("今天，想完成什么？")
-                                .font(.system(size: 28, weight: .semibold))
+                                .font(WorkbenchMetrics.display)
+                                .foregroundStyle(WorkbenchTheme.ink)
+                            Rectangle().fill(WorkbenchTheme.accent).frame(width: 42, height: 2)
                             Text("连接远端项目，把重复工作交给 Claude。")
-                                .font(.callout).foregroundStyle(WorkbenchTheme.inkMuted)
+                                .font(.callout)
+                                .foregroundStyle(WorkbenchTheme.inkMuted)
                         }
-                        ViewThatFits(in: .horizontal) {
-                            HStack(spacing: 10) { suggestionButtons }
-                            VStack(spacing: 10) { suggestionButtons }
-                        }
-                        .opacity((model.drafts[model.activeId ?? "welcome"] ?? "").isEmpty ? 1 : 0)
-                        .disabled(!(model.drafts[model.activeId ?? "welcome"] ?? "").isEmpty)
-                        .accessibilityHidden(!(model.drafts[model.activeId ?? "welcome"] ?? "").isEmpty)
+                        VStack(spacing: 0) { suggestionButtons }
+                            .frame(maxWidth: 430)
+                            .opacity((model.drafts[model.activeId ?? "welcome"] ?? "").isEmpty ? 1 : 0)
+                            .disabled(!(model.drafts[model.activeId ?? "welcome"] ?? "").isEmpty)
+                            .accessibilityHidden(!(model.drafts[model.activeId ?? "welcome"] ?? "").isEmpty)
                     }
-                    .frame(maxWidth: 680).padding(.horizontal, 40)
+                    .frame(maxWidth: 680)
+                    .padding(.horizontal, 40)
                     Spacer(minLength: 96)
                 }
                 .frame(maxWidth: .infinity, minHeight: geometry.size.height)
@@ -119,13 +121,20 @@ struct WelcomeView: View {
 
     private func suggestion(_ title: String, icon: String, prompt: String) -> some View {
         Button { model.drafts[model.activeId ?? "welcome"] = prompt; model.composerFocus = UUID() } label: {
-            VStack(alignment: .leading, spacing: 10) {
-                WorkbenchIcon(symbol: icon).foregroundStyle(WorkbenchTheme.accent)
-                Text(title).font(.callout.weight(.medium)).foregroundStyle(WorkbenchTheme.ink)
-                Spacer(minLength: 0)
+            HStack(spacing: 12) {
+                WorkbenchIcon(symbol: icon)
+                    .foregroundStyle(WorkbenchTheme.accent)
+                    .frame(width: 18)
+                Text(title)
+                    .font(WorkbenchMetrics.ui.weight(.medium))
+                    .foregroundStyle(WorkbenchTheme.ink)
+                Spacer(minLength: 12)
+                Image(systemName: "chevron.right")
+                    .font(.caption2)
+                    .foregroundStyle(WorkbenchTheme.inkDim)
             }
-            .padding(12).frame(width: 154, height: 78, alignment: .topLeading)
-        }.buttonStyle(WorkbenchCardButtonStyle())
+        }
+        .buttonStyle(WorkbenchIndexRowStyle())
     }
 }
 

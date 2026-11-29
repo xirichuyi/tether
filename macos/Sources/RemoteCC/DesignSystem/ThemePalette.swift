@@ -82,14 +82,14 @@
     }
 
     extension ThemePalette {
-        /// Default dark: blue-grey charcoal.
+        /// Default dark: green-charcoal with a sage signal accent.
         static let midnight = ThemePalette(
             id: "midnight", name: "深空", dark: true,
-            frame: hex(0x15171C), card: hex(0x1B1E24), popup: hex(0x23272E),
-            text: hex(0xD4D8DF), textMuted: hex(0x959CA8), textDim: hex(0x656C78),
-            accent: hex(0x78AEF2), accentFill: hex(0x3D6FC4), selection: hex(0x2C4468),
-            gutter: hex(0x4E5562), gutterActive: hex(0xA9B0BC), error: hex(0xF07F7F), warning: hex(0xE2BA6A),
-            gitModified: hex(0x72A7EC), gitAdded: hex(0x5FBFA0), gitRemoved: hex(0xEB7F6C), gitConflict: hex(0xD898E0),
+            frame: hex(0x101412), card: hex(0x171C1A), popup: hex(0x202724),
+            text: hex(0xE4E7E1), textMuted: hex(0x95A399), textDim: hex(0x66736B),
+            accent: hex(0xA5C0AE), accentFill: hex(0x3F6B53), selection: hex(0x2D4B3A),
+            gutter: hex(0x4B5750), gutterActive: hex(0xAAB5AC), error: hex(0xE98978), warning: hex(0xD8B56E),
+            gitModified: hex(0x7EA6C8), gitAdded: hex(0x72B995), gitRemoved: hex(0xD98773), gitConflict: hex(0xC79BCE),
             syntax: syntaxColors([
                 0xD4D8DF, 0xD7915C, 0x6DDAD6, 0x75B18B, 0xC28EC4, 0x7F8796, 0x6FB7F0, 0xE4CF7A, 0xF9AEB9,
             ]))
@@ -106,14 +106,14 @@
                 0xCED3DB, 0xDB9763, 0x72DCD8, 0x7DB892, 0xC895CA, 0x8A92A0, 0x76BCF2, 0xE6D282, 0xF9B3BE,
             ]))
 
-        /// Default light: grey-tinted white.
+        /// Default light: warm paper with a deep sage accent.
         static let daylight = ThemePalette(
             id: "daylight", name: "明亮", dark: false,
-            frame: hex(0xE9EBEF), card: hex(0xFBFBFC), popup: hex(0xFFFFFF),
-            text: hex(0x24272E), textMuted: hex(0x5C6370), textDim: hex(0x9AA0AB),
-            accent: hex(0x2B66D2), accentFill: hex(0x2B66D2), selection: hex(0xC9DCFA),
-            gutter: hex(0xA4AAB5), gutterActive: hex(0x5A606B), error: hex(0xC2373A), warning: hex(0x9A6200),
-            gitModified: hex(0x2B66D2), gitAdded: hex(0x16805F), gitRemoved: hex(0xC4432F), gitConflict: hex(0xA43F98),
+            frame: hex(0xE8E5DD), card: hex(0xFAF8F5), popup: hex(0xFDFDFC),
+            text: hex(0x252C29), textMuted: hex(0x69776F), textDim: hex(0x9BA29A),
+            accent: hex(0x415D50), accentFill: hex(0x415D50), selection: hex(0xDCE7DD),
+            gutter: hex(0xA7AEA6), gutterActive: hex(0x626C64), error: hex(0xB94334), warning: hex(0x8F6508),
+            gitModified: hex(0x3D6D99), gitAdded: hex(0x35765A), gitRemoved: hex(0xAE4B38), gitConflict: hex(0x875284),
             syntax: syntaxColors([
                 0x24272E, 0xA43E3A, 0x156686, 0x1D691A, 0x58309D, 0x6B717D, 0x0A59CA, 0x574504, 0x7E2166,
             ]))

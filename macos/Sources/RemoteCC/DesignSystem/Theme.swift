@@ -44,8 +44,8 @@ enum WorkbenchTheme {
     enum Space { static let xs: CGFloat = 4, s: CGFloat = 8, m: CGFloat = 12, l: CGFloat = 16, xl: CGFloat = 24 }
     static let conversationWidth: CGFloat = 760
 
-    /// Rows 7, tabs and popups 10, cards 14, pill controls 18.
-    enum Radius { static let small: CGFloat = 7, medium: CGFloat = 10, card: CGFloat = 14, large: CGFloat = 18 }
+    /// Rows 6, tabs and popups 9, cards 12, pill controls 16.
+    enum Radius { static let small: CGFloat = 6, medium: CGFloat = 9, card: CGFloat = 12, large: CGFloat = 16 }
     /// Cards float on the frame with enough separation for the workspace hierarchy to read at a glance.
-    enum Island { static let margin: CGFloat = 8, gap: CGFloat = 8 }
+    enum Island { static let margin: CGFloat = 9, gap: CGFloat = 9 }
 }

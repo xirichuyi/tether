@@ -11,7 +11,7 @@ struct IslandCard: ViewModifier {
             .overlay(
                 RoundedRectangle(cornerRadius: WorkbenchTheme.Radius.card, style: .continuous).strokeBorder(
                     WorkbenchTheme.popupBorder))
-            .shadow(color: WorkbenchTheme.shadow.opacity(0.18), radius: 10, y: 3)
+            .shadow(color: WorkbenchTheme.shadow.opacity(0.10), radius: 7, y: 2)
     }
 }
 

@@ -23,7 +23,41 @@ private struct SidebarNavigationBody: View {
                 selected ? WorkbenchTheme.selected : hovered ? WorkbenchTheme.hover : .clear,
                 in: RoundedRectangle(cornerRadius: WorkbenchTheme.Radius.small)
             )
+            .overlay(alignment: .leading) {
+                RoundedRectangle(cornerRadius: 1)
+                    .fill(selected ? WorkbenchTheme.accent : .clear)
+                    .frame(width: 2)
+                    .padding(.vertical, 5)
+                    .padding(.leading, 1)
+            }
             .opacity(configuration.isPressed ? 0.7 : 1)
+            .onHover { hovered = $0 }
+            .animation(Motion.animation(Motion.hover, reduce: reduceMotion), value: hovered)
+    }
+}
+
+/// An editorial index row: hairline separation, sharp hover feedback and no card chrome.
+struct WorkbenchIndexRowStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        WorkbenchIndexRowBody(configuration: configuration)
+    }
+}
+
+private struct WorkbenchIndexRowBody: View {
+    let configuration: ButtonStyleConfiguration
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var hovered = false
+
+    var body: some View {
+        configuration.label
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 6).padding(.vertical, 10)
+            .contentShape(Rectangle())
+            .background(hovered ? WorkbenchTheme.hover : .clear)
+            .overlay(alignment: .bottom) {
+                Rectangle().fill(WorkbenchTheme.separator).frame(height: 1).padding(.leading, 28)
+            }
+            .opacity(configuration.isPressed ? 0.68 : 1)
             .onHover { hovered = $0 }
             .animation(Motion.animation(Motion.hover, reduce: reduceMotion), value: hovered)
     }

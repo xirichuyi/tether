@@ -11,6 +11,9 @@ enum WorkbenchMetrics {
     static let dialogRadius: CGFloat = 16
     static let ui = Font.system(size: 13.5)
     static let caption = Font.system(size: 12.5)
+    /// Serif display type is reserved for empty states and home, echoing the product's editorial identity.
+    static let display = Font.system(size: 30, weight: .semibold, design: .serif)
+    static let sectionTitle = Font.system(size: 17, weight: .semibold, design: .serif)
     // Winc theme.rs: SETTINGS_HEADER / PAD / CONTROL_H and DIALOG_LABEL_GAP.
     // The label column is wider for Chinese server and permission names.
     static let formLabel: CGFloat = 72
