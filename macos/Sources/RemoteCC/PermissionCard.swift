@@ -157,33 +157,19 @@ struct PermissionCard: View {
                     .disabled(reason.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
             Button("拒绝") { submit(["allow": false, "reason": .string(reason)]) }.buttonStyle(QuietButtonStyle())
-            Button(isQuestion ? "提交回答" : isPlan ? "开始执行" : useRules ? "允许并应用规则" : "允许这一次") { allow() }
+            Button(isQuestion ? "提交回答" : isPlan ? "开始执行" : "允许") { allow() }
                 .buttonStyle(WorkbenchButtonStyle(prominent: true))
         }
     }
 
-    /// Suggested rules stay to one consent line whenever possible.
+    /// Keep the consent choice to one short line; exact rule text remains available as tooltip.
     @ViewBuilder private var rules: some View {
         let lines = PermissionRules.lines(permission.suggestions)
         if !lines.isEmpty {
-            VStack(alignment: .leading, spacing: 4) {
-                Toggle(isOn: $useRules) {
-                    if lines.count == 1, let line = lines.first {
-                        Text(line.action + " · " + line.scope).foregroundStyle(WorkbenchTheme.ink)
-                    } else {
-                        Text("同时应用 \(lines.count) 条权限规则").foregroundStyle(WorkbenchTheme.ink)
-                    }
-                }
-                if lines.count > 1 {
-                    ForEach(lines, id: \.self) { line in
-                        Text(line.action + " · " + line.scope)
-                            .font(WorkbenchMetrics.caption).foregroundStyle(WorkbenchTheme.inkMuted).padding(.leading, 24)
-                    }
-                }
-            }
-            .font(WorkbenchMetrics.caption)
-            .padding(.vertical, 2)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            Toggle("以后自动允许", isOn: $useRules)
+                .font(WorkbenchMetrics.caption)
+                .help(lines.map { $0.action + " · " + $0.scope }.joined(separator: "\n"))
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
