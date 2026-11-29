@@ -178,13 +178,6 @@ struct ComposerArea: View {
                 RoundedRectangle(cornerRadius: WorkbenchTheme.Radius.medium)
                     .strokeBorder(WorkbenchTheme.border.opacity(0.8))
             )
-            .overlay(alignment: .leading) {
-                RoundedRectangle(cornerRadius: 1)
-                    .fill(paused ? WorkbenchTheme.warning : WorkbenchTheme.accent)
-                    .frame(width: 2)
-                    .padding(.vertical, 7)
-                    .padding(.leading, 1)
-            }
             .shadow(color: WorkbenchTheme.shadow.opacity(0.08), radius: 5, y: 2)
         }
     }
