@@ -55,8 +55,8 @@ struct WorkbenchSelect<Value: Hashable>: View {
                         WorkbenchTheme.inkDim)
                 }.frame(maxWidth: .infinity).padding(.horizontal, 6)
             }
-            .background(WorkbenchTheme.surface, in: RoundedRectangle(cornerRadius: 6))
-            .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(WorkbenchTheme.border))
+            .background(WorkbenchTheme.popup, in: RoundedRectangle(cornerRadius: 6))
+            .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(WorkbenchTheme.border.opacity(0.85)))
             .accessibilityLabel(title)
         }.font(WorkbenchMetrics.ui).frame(minHeight: WorkbenchMetrics.button)
     }
@@ -85,10 +85,10 @@ struct WorkbenchFieldSurface: ViewModifier {
     func body(content: Content) -> some View {
         content.font(WorkbenchMetrics.ui).padding(.horizontal, 8)
             .frame(minHeight: WorkbenchMetrics.button)
-            .background(WorkbenchTheme.surface, in: RoundedRectangle(cornerRadius: WorkbenchTheme.Radius.small))
+            .background(WorkbenchTheme.popup, in: RoundedRectangle(cornerRadius: WorkbenchTheme.Radius.small))
             .overlay(
                 RoundedRectangle(cornerRadius: WorkbenchTheme.Radius.small)
-                    .strokeBorder(focused ? WorkbenchTheme.accent : WorkbenchTheme.border)
+                    .strokeBorder(focused ? WorkbenchTheme.accent : WorkbenchTheme.border.opacity(0.85))
             )
             .opacity(enabled ? 1 : 0.45)
     }

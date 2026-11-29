@@ -76,10 +76,7 @@ struct MachineHomeView: View {
     }
 
     @ViewBuilder private var startActions: some View {
-        startAction(
-            title: "在主目录开始", icon: "house",
-            prominent: model.isConnected && recent.isEmpty
-        ) {
+        startAction(title: "在主目录开始", icon: "house") {
             model.perform { try await model.chooseProject("~") }
         }
         startAction(title: "打开项目", icon: "folder.badge.plus") {
@@ -166,13 +163,13 @@ struct MachineHomeView: View {
     }
 
     private func startAction(
-        title: String, icon: String, prominent: Bool = false,
+        title: String, icon: String,
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
             HStack(spacing: 12) {
                 WorkbenchIcon(symbol: icon)
-                    .foregroundStyle(prominent ? WorkbenchTheme.accent : WorkbenchTheme.inkMuted)
+                    .foregroundStyle(WorkbenchTheme.accent)
                     .frame(width: 18)
                 Text(title)
                     .font(WorkbenchMetrics.ui.weight(.medium))
