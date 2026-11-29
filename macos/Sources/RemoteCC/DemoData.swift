@@ -33,6 +33,10 @@ enum DemoData {
         try! JSONDecoder().decode(T.self, from: JSONSerialization.data(withJSONObject: value))
     }
 
+    static func remoteTask(messageId: String) -> RemoteTask {
+        decode(["id": "permission-task", "prompt": "检查登录接口", "version": 0, "messageId": messageId])
+    }
+
     /// A realistic approval request for the permission dialog snapshot.
     static func permissionRequest() -> PermissionRequest {
         decode([

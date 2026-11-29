@@ -178,7 +178,9 @@ final class AppModel: ObservableObject {
                 let streaming = scene == "stream"
                 if streaming { examples.insert(DemoStream.session(), at: 0) }
                 if scene.hasPrefix("markdown") { examples.insert(DemoData.markdownSession(), at: 0) }
-                if scene == "permission" { examples[0].permissions = [DemoData.permissionRequest()] }
+                if scene == "permission", let reply = examples[0].messages.last(where: { $0.role == "assistant" }) {
+                    examples[0].remoteTask = DemoData.remoteTask(messageId: reply.id)
+                }
                 store.save(examples); store.flush()
                 let resources = try ServerResources(directory: Bundle.main.resourceURL!.appendingPathComponent("server"))
                 let agents = AgentClient(launcher: DemoLauncher(), resources: resources)
@@ -189,6 +191,15 @@ final class AppModel: ObservableObject {
                 selectedMachine = DemoData.config
                 activeId = examples[0].id
                 try engine.hydrate(examples[0].id)
+                if scene == "permission", let reply = examples[0].messages.last(where: { $0.role == "assistant" }) {
+                    try engine.applyDemoSnapshot(examples[0].id, state: [
+                        "version": 1,
+                        "status": "permission",
+                        "done": false,
+                        "message": JSON.from(reply),
+                        "permissions": [JSON.from(DemoData.permissionRequest())],
+                    ])
+                }
                 engine.updateConnection(DemoData.config, ConnectionState(status: .connected))
                 historyStatus = "已同步 3 条对话"
                 transcript.update(active)
