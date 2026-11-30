@@ -23,13 +23,6 @@ private struct SidebarNavigationBody: View {
                 selected ? WorkbenchTheme.selected : hovered ? WorkbenchTheme.hover : .clear,
                 in: RoundedRectangle(cornerRadius: WorkbenchTheme.Radius.small)
             )
-            .overlay(alignment: .leading) {
-                RoundedRectangle(cornerRadius: 1)
-                    .fill(selected ? WorkbenchTheme.accent : .clear)
-                    .frame(width: 2)
-                    .padding(.vertical, 5)
-                    .padding(.leading, 1)
-            }
             .opacity(configuration.isPressed ? 0.7 : 1)
             .onHover { hovered = $0 }
             .animation(Motion.animation(Motion.hover, reduce: reduceMotion), value: hovered)
