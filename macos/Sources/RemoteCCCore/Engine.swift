@@ -49,6 +49,7 @@ public final class ChatEngine {
     private var capabilityCache: [String: Capabilities] = [:]
     private var capabilityRequests: [String: Task<Capabilities, Error>] = [:]
     private var historyLoads: [String: Task<Void, Error>] = [:]
+    private var configureVersions: [String: Int] = [:]
     private var changeQueued = false
     private var dirty = Set<String>()
     private var saveQueued = false
@@ -816,6 +817,9 @@ public final class ChatEngine {
 
     /// Live settings go to the running session and only stick once it confirms them.
     public func configure(_ id: String, _ next: Preferences) async throws {
+        // Full Access probes the server asynchronously; only the newest selection may write back.
+        let configureVersion = (configureVersions[id] ?? 0) + 1
+        configureVersions[id] = configureVersion
         let position = try index(id)
         let session = sessions[position]
         let current = session.preferences ?? Preferences()
@@ -836,6 +840,7 @@ public final class ChatEngine {
             var probe = session
             probe.preferences = next
             _ = try await inspect(probe, action: "permissionStatus")
+            guard configureVersions[id] == configureVersion else { return }
         }
         let cacheChanged = (next.promptCacheTtl ?? "") != (current.promptCacheTtl ?? "")
         if cacheChanged, let ttl = next.promptCacheTtl, !ttl.isEmpty {
@@ -854,14 +859,18 @@ public final class ChatEngine {
         let startup = identityChanged || cacheChanged || (next.additionalDirectories ?? []) != (current.additionalDirectories ?? []) || (next.agent ?? "") != (current.agent ?? "")
         if running.contains(id), session.remoteOwner == nil || startup { throw RemoteError("请等待当前回复完成后切换设置") }
         if session.remoteOwner != nil {
-            if startup { try await release(id) }
-            else if !patch.isEmpty {
+            if startup {
+                try await release(id)
+                guard configureVersions[id] == configureVersion else { return }
+            } else if !patch.isEmpty {
                 let confirmed = try await control(id, action: "configure", value: .object(patch)).decode(Preferences.self)
+                guard configureVersions[id] == configureVersion else { return }
                 sessions[try index(id)].preferences = confirmed
                 changed(id)
                 return
             } else { return }
         }
+        guard configureVersions[id] == configureVersion else { return }
         sessions[try index(id)].preferences = next
         if identityChanged { sessions[try index(id)].capabilities = nil }
         changed(id)
