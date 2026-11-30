@@ -4,31 +4,32 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <channel>
         <title>Tether</title>
         <item>
-            <title>0.29.2</title>
-            <pubDate>Sun, 29 Nov 2026 02:51:37 +0000</pubDate>
-            <sparkle:version>25</sparkle:version>
-            <sparkle:shortVersionString>0.29.2</sparkle:shortVersionString>
+            <title>0.29.3</title>
+            <pubDate>Mon, 30 Nov 2026 15:10:05 +0000</pubDate>
+            <sparkle:version>26</sparkle:version>
+            <sparkle:shortVersionString>0.29.3</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[# Tether v0.29.2
+            <description sparkle:format="markdown"><![CDATA[# Tether v0.29.3
 
-本次更新：重做 macOS 工作台界面和交互。
+本次更新：深化 macOS 视觉识别，并把权限确认改为对话内联交互。
 
 ## macOS
 
-- 重排导航、对话、输入区和状态栏层级，阅读区更宽，控件命中区更大。
-- 重做欢迎页、机器首页、输入框、侧栏搜索和弹窗样式，增加悬停和按下反馈。
-- 改进深色/浅色对比、卡片阴影和中文字号行距。
-- 修复窄窗口下欢迎入口被裁切、侧栏宽度影响编辑器分栏、主机名称显示不全。
+- 默认深浅色主题改为暖纸 / 深绿炭 + 鼠尾草绿，减少通用蓝灰 SaaS 感。
+- 重做首页、欢迎页、索引列表、侧栏选中态、输入区、表单控件和弹窗标题细节。
+- 权限确认不再弹出独立窗口，而是直接出现在对话流中，减少打断。
+- 内联权限只保留命令、紧凑规则和最少操作按钮；侧栏与排队消息不再使用竖向强调线。
+- 修复短用户消息气泡测量塌陷的问题。
 
 ## Windows / Android
 
 - 无功能变化，仅随统一版本号更新。
 ]]></description>
-            <enclosure url="https://github.com/xirichuyi/tether/releases/download/v0.29.2/tether-0.29.2-macOS-arm64.dmg" length="14902546" type="application/octet-stream" sparkle:edSignature="sWiRL++M049hozwbCnd20YIMr2I+sPRjTxpp8VNC9rJNMHxdyspk7v2g/x+oZvajX9aPxqmfsYR5kbqSjALEAA=="></enclosure>
+            <enclosure url="https://github.com/xirichuyi/tether/releases/download/v0.29.3/tether-0.29.3-macOS-arm64.dmg" length="14917636" type="application/octet-stream" sparkle:edSignature="KgmTkUBSZTIccK3Dan42sQjgn3QmanmKpcx07gUinq+TEYs2b44QUPh1hvZ44nIFNqChBFHikKGvymH2UVRHDw=="></enclosure>
         </item>
     </channel>
 </rss><!-- sparkle-signatures:
-edSignature: rp6hbRP4bQb/I0zy7SRZXynJYUOP9ymtbk8uBde7RMCvtUrEOyw3/SY8NBpDKnUMdDHjeg7rnXN1HAJdRxA5CA==
-length: 1752
+edSignature: c5crpxZ2pDJgZyIOFd6nfaeflUI8D2OpN1jEIk3xTUMkodWhsYIuSZjIMabmGo+TW8PbhjuwSPJOiS89YG5kCg==
+length: 1877
 -->
