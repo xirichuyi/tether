@@ -290,8 +290,17 @@ struct ComposerArea: View {
         let busy = session?.isBusy ?? false
         return HStack(spacing: 6) {
             if session != nil {
-                Button { model.showPreferences = true } label: { Text(mode == nil ? "远端默认" : PreferencesSheet.label(mode)).font(.system(size: 11)).lineLimit(1) }
-                    .buttonStyle(QuietButtonStyle()).foregroundStyle(WorkbenchTheme.inkMuted).disabled(!model.isConnected)
+                WorkbenchMenu {
+                    permissionModeButton("", title: "远端默认", current: mode)
+                    Divider()
+                    ForEach(PreferencesSheet.modes.indices, id: \.self) { index in
+                        let option = PreferencesSheet.modes[index]
+                        permissionModeButton(option.0, title: option.1, current: mode)
+                    }
+                } label: {
+                    Text(mode == nil ? "远端默认" : PreferencesSheet.label(mode)).font(.system(size: 11)).lineLimit(1)
+                }
+                .foregroundStyle(WorkbenchTheme.inkMuted).disabled(!model.isConnected)
                 Spacer(minLength: 2)
             }
             if session == nil { Spacer() }
@@ -316,6 +325,27 @@ struct ComposerArea: View {
                 .disabled(busy ? session?.status == "stopping" || !model.isConnected : !canSend)
             }
 
+        }
+    }
+
+    private func permissionModeButton(_ value: String, title: String, current: String?) -> some View {
+        Button { setPermissionMode(value) } label: {
+            HStack(spacing: 8) {
+                Text(title)
+                Spacer(minLength: 16)
+                if (current ?? "") == value { WorkbenchIcon(symbol: "checkmark").foregroundStyle(WorkbenchTheme.accent) }
+            }
+        }
+        .accessibilityAddTraits((current ?? "") == value ? .isSelected : [])
+    }
+
+    private func setPermissionMode(_ mode: String) {
+        guard let engine = model.engine, let session = model.active else { return }
+        var next = session.preferences ?? Preferences()
+        next.permissionMode = mode.isEmpty ? nil : mode
+        Task {
+            do { try await engine.configure(session.id, next) }
+            catch { model.show(error.localizedDescription) }
         }
     }
 
