@@ -4,32 +4,30 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <channel>
         <title>Tether</title>
         <item>
-            <title>0.29.3</title>
-            <pubDate>Mon, 30 Nov 2026 15:10:05 +0000</pubDate>
-            <sparkle:version>26</sparkle:version>
-            <sparkle:shortVersionString>0.29.3</sparkle:shortVersionString>
+            <title>0.29.4</title>
+            <pubDate>Mon, 30 Nov 2026 16:52:08 +0000</pubDate>
+            <sparkle:version>27</sparkle:version>
+            <sparkle:shortVersionString>0.29.4</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[# Tether v0.29.3
+            <description sparkle:format="markdown"><![CDATA[# Tether v0.29.4
 
-本次更新：深化 macOS 视觉识别，并把权限确认改为对话内联交互。
+本次更新：简化 macOS 权限模式切换。
 
 ## macOS
 
-- 默认深浅色主题改为暖纸 / 深绿炭 + 鼠尾草绿，减少通用蓝灰 SaaS 感。
-- 重做首页、欢迎页、索引列表、侧栏选中态、输入区、表单控件和弹窗标题细节。
-- 权限确认不再弹出独立窗口，而是直接出现在对话流中，减少打断。
-- 内联权限只保留命令、紧凑规则和最少操作按钮；侧栏与排队消息不再使用竖向强调线。
-- 修复短用户消息气泡测量塌陷的问题。
+- 输入区底部的权限模式入口改为直接选项弹层，不再打开独立设置弹窗。
+- 点击权限模式后立即应用，当前模式以勾选标记表示。
+- 修复快速切换权限模式时，较慢的 Full Access 检查可能覆盖新选择的问题。
 
 ## Windows / Android
 
 - 无功能变化，仅随统一版本号更新。
 ]]></description>
-            <enclosure url="https://github.com/xirichuyi/tether/releases/download/v0.29.3/tether-0.29.3-macOS-arm64.dmg" length="14917636" type="application/octet-stream" sparkle:edSignature="KgmTkUBSZTIccK3Dan42sQjgn3QmanmKpcx07gUinq+TEYs2b44QUPh1hvZ44nIFNqChBFHikKGvymH2UVRHDw=="></enclosure>
+            <enclosure url="https://github.com/xirichuyi/tether/releases/download/v0.29.4/tether-0.29.4-macOS-arm64.dmg" length="14927171" type="application/octet-stream" sparkle:edSignature="mYZcF0aXNF4MrWzDJ9DiWI3fWqNHymKV2mVj6rlFc9+lln8U/Ym5yt9PMNMm2tvhrIuBG83awRxe0LLJmoMNDw=="></enclosure>
         </item>
     </channel>
 </rss><!-- sparkle-signatures:
-edSignature: c5crpxZ2pDJgZyIOFd6nfaeflUI8D2OpN1jEIk3xTUMkodWhsYIuSZjIMabmGo+TW8PbhjuwSPJOiS89YG5kCg==
-length: 1877
+edSignature: t12wT9zZdY3P1WJ08DE4EwjNQoEGB1O4tuitixrw8DhYSixvfgIcfEV8szglxvsKMDHGeNNC7p8npiPOp0nNBw==
+length: 1638
 -->
