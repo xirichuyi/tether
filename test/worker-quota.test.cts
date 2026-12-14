@@ -10,12 +10,12 @@ async function runWorker(mode) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mirror-quota-'));
   let child;
   try {
-    for (const file of ['task-worker.cjs', 'session-input.cjs', 'account-quota.cjs','quota-coordinator.cjs', 'runtime-controls.cjs', 'idle-policy.cjs'])
+    for (const file of ['task-worker.cjs', 'session-input.cjs', 'account-quota.cjs', 'quota-scope.cjs', 'quota-coordinator.cjs', 'runtime-controls.cjs', 'idle-policy.cjs'])
       fs.copyFileSync(path.join(__dirname, '../src', file), path.join(dir, file));
     // Accelerate only the monitor clock; exercise the real worker and quota policy.
     const worker = path.join(dir, 'task-worker.cjs');
     fs.writeFileSync(worker, fs.readFileSync(worker, 'utf8').replace('}, 5000)', '}, 25)').replace('path.dirname(folder)', 'folder'));
-    fs.writeFileSync(path.join(dir, 'claude-launch.cjs'), 'exports.resolveClaudeExecution=d=>({cwd:d,executable:"unused",uid:1000,user:"test"});exports.permissionStatus=e=>({fullAccessAvailable:true,executionUser:e.user});exports.validateDirectory=()=>{};');
+    fs.writeFileSync(path.join(dir, 'claude-launch.cjs'), 'exports.resolveClaudeExecution=d=>({cwd:d,executable:"unused",uid:1000,user:"test",home:d});exports.permissionStatus=e=>({fullAccessAvailable:true,executionUser:e.user});exports.validateDirectory=()=>{};');
     fs.writeFileSync(path.join(dir, 'checkpoint-control.cjs'), 'exports.checkpointControl=()=>()=>{};');
     fs.writeFileSync(path.join(dir, 'capabilities.cjs'), 'exports.catalogue=async()=>({});');
     fs.writeFileSync(path.join(dir, 'transcript.cjs'), 'exports.Transcript=class{};');
@@ -33,12 +33,17 @@ async function runWorker(mode) {
           const used = ${JSON.stringify(mode)}==='monitor' && reads===1 ? 10 : 95;
           return {rate_limits_available:true,rate_limits:{five_hour:{utilization:0},seven_day:{utilization:used}}};
         },
-        async *[Symbol.asyncIterator](){for await(const input of prompt) fs.writeFileSync(${JSON.stringify(path.join(dir, 'sent'))},'yes');},
+        async initializationResult(){
+          return { account: { apiProvider: ${JSON.stringify(mode)} === 'provider' ? 'gateway' : 'firstParty' } };
+        },
+        async *[Symbol.asyncIterator](){for await(const input of prompt){fs.writeFileSync(${JSON.stringify(path.join(dir, 'sent'))},'yes');if(['provider','baseurl'].includes(${JSON.stringify(mode)}))return;}},
         close(){prompt.close()}
       }; }`);
     fs.mkdirSync(path.join(dir, 'commands'));
     fs.writeFileSync(path.join(dir, 'request.json'), JSON.stringify({ session: { id: 's', directory: dir, messages: [{ id: 'm', blocks: [] }] }, prompt: 'test' }));
-    child = spawn(process.execPath, [worker, dir], { stdio: ['ignore', 'ignore', 'pipe'] });
+    const env = { ...process.env };
+    if (mode === 'baseurl') env.ANTHROPIC_BASE_URL = 'https://relay.example.com';
+    child = spawn(process.execPath, [worker, dir], { stdio: ['ignore', 'ignore', 'pipe'], env });
     let errors = ''; child.stderr.on('data', data => errors += data);
     const [code] = await once(child, 'exit');
     assert.equal(code, 0, errors);
@@ -62,4 +67,15 @@ test('remote monitor stops a running owner without any connected client', { time
   assert.equal(sent, true);
   assert.equal(state.done, true);
   assert.match(state.message.error, /保留 5%/);
+});
+
+test('third-party gateway accounts skip quota enforcement entirely', { timeout: 5000 }, async () => {
+  const { state, sent } = await runWorker('provider');
+  assert.equal(sent, true);
+  assert.equal(state.message?.error || '', '');
+});
+test('a custom relay base url skips quota enforcement entirely', { timeout: 5000 }, async () => {
+  const { state, sent } = await runWorker('baseurl');
+  assert.equal(sent, true);
+  assert.equal(state.message?.error || '', '');
 });

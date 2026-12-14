@@ -10,6 +10,7 @@ import { catalogue, preferencePatch, remotePermissionDefault } from './capabilit
 import { SessionInput } from './session-input.cjs';
 import { IdlePolicy } from './idle-policy.cjs';
 import { readAccountQuota, requireQuota } from './account-quota.cjs';
+import { usesThirdPartyApi } from './quota-scope.cjs';
 import { runtimeStatus, updateRuntime } from './runtime-controls.cjs';
 import { QuotaCoordinator } from './quota-coordinator.cjs';
 const idle = new IdlePolicy();
@@ -51,8 +52,9 @@ const run: ActiveRun = { stopped: false, stderr: '', message: session.messages.a
 run.transcript = new Transcript(run.message);
 service.runs.set(session.id, run);
 let query, handling = false;
-let quotaCheck, quotaTimer;
+let quotaCheck, quotaTimer, quotaEnforced = true;
 async function checkQuota() {
+  if (!quotaEnforced) return null;
   quotaCoordinator.check();
   if (!quotaCheck) quotaCheck = readAccountQuota(query).finally(() => { quotaCheck = null; });
   const report = await quotaCheck;
@@ -248,6 +250,14 @@ try { commandWatcher = fs.watch(path.join(folder, 'commands'), runCommands); com
   service.claudeExecutable = launch.executable;
   const { query: createQuery } = await import(pathToFileURL(path.join(__dirname, 'sdk.mjs')).href);
   query = createQuery({ prompt: input, options: service.options(session, run) }); run.query = query;
+  if (typeof query.initializationResult === 'function') {
+    let timer;
+    const init = await Promise.race([
+      query.initializationResult().catch(() => null),
+      new Promise(resolve => { timer = setTimeout(() => resolve(null), 10000); }),
+    ]).finally(() => clearTimeout(timer));
+    if (usesThirdPartyApi(init, { home: execution.home, directory: session.directory })) quotaEnforced = false;
+  }
   await checkQuota();
   quotaTimer = setInterval(() => { void monitorQuota(); }, 5000);
   input.push(request.prompt, run.message.id, session.remoteSessionId);
