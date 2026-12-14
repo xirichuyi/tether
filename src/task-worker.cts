@@ -3,7 +3,7 @@ import type { ActiveRun } from './contracts.js';
 import fs = require('node:fs');
 import path = require('node:path');
 import { pathToFileURL } from 'node:url';
-import { resolveClaudeExecution, spawnClaudeExecution, permissionStatus, validateDirectory } from './claude-launch.cjs';
+import { resolveClaudeExecution, spawnClaudeExecution, permissionStatus, validateDirectory, executionEnvironment } from './claude-launch.cjs';
 import { ChatService } from './chat-service.cjs';
 import { Transcript } from './transcript.cjs';
 import { catalogue, preferencePatch, remotePermissionDefault } from './capabilities.cjs';
@@ -256,7 +256,9 @@ try { commandWatcher = fs.watch(path.join(folder, 'commands'), runCommands); com
       query.initializationResult().catch(() => null),
       new Promise(resolve => { timer = setTimeout(() => resolve(null), 10000); }),
     ]).finally(() => clearTimeout(timer));
-    if (usesThirdPartyApi(init, { home: execution.home, directory: session.directory })) quotaEnforced = false;
+    // Detect with the environment Claude actually runs with: a runuser launcher strips the
+    // shell's relay variables, so a root login must not classify the execution account as third-party.
+    if (usesThirdPartyApi(init, { home: execution.home, directory: session.directory, env: executionEnvironment(execution, process.env) })) quotaEnforced = false;
   }
   await checkQuota();
   quotaTimer = setInterval(() => { void monitorQuota(); }, 5000);

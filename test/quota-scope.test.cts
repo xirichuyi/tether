@@ -45,3 +45,28 @@ test('a relay base url in claude settings env skips quota protection', () => {
     assert.equal(usesThirdPartyApi(null, { home, directory: project, env: {} }), true);
   } finally { fs.rmSync(home, { recursive: true, force: true }); }
 });
+test('settings env overrides a relay exported in the shell', () => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'quota-scope-'));
+  try {
+    fs.mkdirSync(path.join(home, '.claude'), { recursive: true });
+    fs.writeFileSync(path.join(home, '.claude', 'settings.json'), JSON.stringify({ env: { ANTHROPIC_BASE_URL: 'https://api.anthropic.com' } }));
+    assert.equal(usesThirdPartyApi(null, { home, env: { ANTHROPIC_BASE_URL: 'https://relay.example.com' } }), false);
+  } finally { fs.rmSync(home, { recursive: true, force: true }); }
+});
+
+test('CLAUDE_CONFIG_DIR selects the profile whose settings are read', () => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'quota-scope-home-'));
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'quota-scope-profile-'));
+  try {
+    fs.writeFileSync(path.join(profile, 'settings.json'), JSON.stringify({ env: { ANTHROPIC_BASE_URL: 'https://relay.example.com' } }));
+    assert.equal(usesThirdPartyApi(null, { home, env: { CLAUDE_CONFIG_DIR: profile } }), true);
+    assert.equal(usesThirdPartyApi(null, { home, env: {} }), false);
+  } finally {
+    fs.rmSync(home, { recursive: true, force: true });
+    fs.rmSync(profile, { recursive: true, force: true });
+  }
+});
+
+test('a scrubbed launcher environment is not classified by the shell relay', () => {
+  assert.equal(usesThirdPartyApi(null, { env: { HOME: '/home/runner', PATH: '/usr/bin' } }), false);
+});

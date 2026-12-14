@@ -1,4 +1,5 @@
 import fs = require('node:fs');
+import os = require('node:os');
 import path = require('node:path');
 
 // The 5% reserve protects first-party subscription windows. Relays, gateways and the
@@ -10,12 +11,14 @@ function customBaseUrl(value) {
   catch { return true; }
 }
 
-// Same precedence as Claude's own settings: user, project, project local, then managed.
-function settingsBaseUrl(home, directory) {
-  const files = [path.join(home, '.claude', 'settings.json')];
+// Claude applies settings env entries on top of the inherited environment. Later files
+// win: user, project, project local, then managed. A managed restore of the official
+// endpoint therefore undoes a relay exported in the shell.
+function effectiveBaseUrl(env, configDir, directory) {
+  let result = typeof env.ANTHROPIC_BASE_URL === 'string' ? env.ANTHROPIC_BASE_URL : '';
+  const files = [path.join(configDir, 'settings.json')];
   if (directory) files.push(path.join(directory, '.claude', 'settings.json'), path.join(directory, '.claude', 'settings.local.json'));
   files.push('/etc/claude-code/managed-settings.json');
-  let result = '';
   for (const file of files) {
     try {
       if (!fs.statSync(file).isFile()) continue;
@@ -30,8 +33,8 @@ function usesThirdPartyApi(init, { home, directory, env = process.env }: { home?
   const provider = init?.account?.apiProvider;
   if (typeof provider === 'string' && provider && provider !== 'firstParty') return true;
   if (['CLAUDE_CODE_USE_BEDROCK', 'CLAUDE_CODE_USE_VERTEX', 'CLAUDE_CODE_USE_FOUNDRY'].some(name => env[name] && env[name] !== '0' && env[name] !== 'false')) return true;
-  if (customBaseUrl(env.ANTHROPIC_BASE_URL)) return true;
-  return customBaseUrl(settingsBaseUrl(home || require('node:os').homedir(), directory));
+  const configDir = typeof env.CLAUDE_CONFIG_DIR === 'string' && env.CLAUDE_CONFIG_DIR ? env.CLAUDE_CONFIG_DIR : path.join(home || os.homedir(), '.claude');
+  return customBaseUrl(effectiveBaseUrl(env, configDir, directory));
 }
 
 export { customBaseUrl, usesThirdPartyApi };
