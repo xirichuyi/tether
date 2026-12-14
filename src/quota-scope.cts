@@ -18,7 +18,12 @@ function effectiveBaseUrl(env, configDir, directory) {
   let result = typeof env.ANTHROPIC_BASE_URL === 'string' ? env.ANTHROPIC_BASE_URL : '';
   const files = [path.join(configDir, 'settings.json')];
   if (directory) files.push(path.join(directory, '.claude', 'settings.json'), path.join(directory, '.claude', 'settings.local.json'));
-  files.push('/etc/claude-code/managed-settings.json');
+  for (const base of ['/etc/claude-code', '/Library/Application Support/ClaudeCode']) {
+    files.push(path.join(base, 'managed-settings.json'));
+    try {
+      for (const name of fs.readdirSync(path.join(base, 'managed-settings.d')).filter(n => n.endsWith('.json')).sort()) files.push(path.join(base, 'managed-settings.d', name));
+    } catch { /* Without a drop-in directory there is nothing more to merge. */ }
+  }
   for (const file of files) {
     try {
       if (!fs.statSync(file).isFile()) continue;

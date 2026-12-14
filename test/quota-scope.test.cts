@@ -70,3 +70,14 @@ test('CLAUDE_CONFIG_DIR selects the profile whose settings are read', () => {
 test('a scrubbed launcher environment is not classified by the shell relay', () => {
   assert.equal(usesThirdPartyApi(null, { env: { HOME: '/home/runner', PATH: '/usr/bin' } }), false);
 });
+test('managed drop-ins merge after managed-settings.json', { skip: (() => { try { fs.accessSync('/etc/claude-code', fs.constants.W_OK); return false; } catch { return true; } })() }, () => {
+  fs.mkdirSync('/etc/claude-code/managed-settings.d', { recursive: true });
+  try {
+    fs.writeFileSync('/etc/claude-code/managed-settings.json', JSON.stringify({ env: { ANTHROPIC_BASE_URL: 'https://api.anthropic.com' } }));
+    fs.writeFileSync('/etc/claude-code/managed-settings.d/zz-relay.json', JSON.stringify({ env: { ANTHROPIC_BASE_URL: 'https://relay.example.com' } }));
+    assert.equal(usesThirdPartyApi(null, { env: {} }), true);
+  } finally {
+    fs.rmSync('/etc/claude-code/managed-settings.d', { recursive: true, force: true });
+    fs.rmSync('/etc/claude-code/managed-settings.json', { force: true });
+  }
+});
