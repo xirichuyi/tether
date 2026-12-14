@@ -15,20 +15,20 @@ test('custom base urls are detected and the default endpoint is not', () => {
 });
 
 test('first-party subscription accounts keep quota protection', () => {
-  assert.equal(usesThirdPartyApi({ account: { apiProvider: 'firstParty' } }, { env: {} }), false);
-  assert.equal(usesThirdPartyApi(null, { env: {} }), false);
-  assert.equal(usesThirdPartyApi(undefined, { env: {} }), false);
+  assert.equal(usesThirdPartyApi({ account: { apiProvider: 'firstParty' } }, { env: {}, managedBases: [] }), false);
+  assert.equal(usesThirdPartyApi(null, { env: {}, managedBases: [] }), false);
+  assert.equal(usesThirdPartyApi(undefined, { env: {}, managedBases: [] }), false);
 });
 
 test('non-first-party providers skip quota protection', () => {
   for (const provider of ['gateway', 'bedrock', 'vertex', 'foundry'])
-    assert.equal(usesThirdPartyApi({ account: { apiProvider: provider } }, { env: {} }), true, provider);
+    assert.equal(usesThirdPartyApi({ account: { apiProvider: provider } }, { env: {}, managedBases: [] }), true, provider);
 });
 
 test('a relay base url in the process environment skips quota protection', () => {
-  assert.equal(usesThirdPartyApi(null, { env: { ANTHROPIC_BASE_URL: 'https://relay.example.com' } }), true);
-  assert.equal(usesThirdPartyApi(null, { env: { ANTHROPIC_BASE_URL: 'https://api.anthropic.com' } }), false);
-  assert.equal(usesThirdPartyApi(null, { env: { CLAUDE_CODE_USE_VERTEX: '1' } }), true);
+  assert.equal(usesThirdPartyApi(null, { env: { ANTHROPIC_BASE_URL: 'https://relay.example.com' }, managedBases: [] }), true);
+  assert.equal(usesThirdPartyApi(null, { env: { ANTHROPIC_BASE_URL: 'https://api.anthropic.com' }, managedBases: [] }), false);
+  assert.equal(usesThirdPartyApi(null, { env: { CLAUDE_CODE_USE_VERTEX: '1' }, managedBases: [] }), true);
 });
 
 test('a relay base url in claude settings env skips quota protection', () => {
@@ -36,13 +36,13 @@ test('a relay base url in claude settings env skips quota protection', () => {
   try {
     fs.mkdirSync(path.join(home, '.claude'), { recursive: true });
     fs.writeFileSync(path.join(home, '.claude', 'settings.json'), JSON.stringify({ env: { ANTHROPIC_BASE_URL: 'https://relay.example.com' } }));
-    assert.equal(usesThirdPartyApi(null, { home, env: {} }), true);
+    assert.equal(usesThirdPartyApi(null, { home, env: {}, managedBases: [] }), true);
     fs.writeFileSync(path.join(home, '.claude', 'settings.json'), JSON.stringify({ env: { ANTHROPIC_BASE_URL: 'https://api.anthropic.com' } }));
-    assert.equal(usesThirdPartyApi(null, { home, env: {} }), false);
+    assert.equal(usesThirdPartyApi(null, { home, env: {}, managedBases: [] }), false);
     const project = fs.mkdtempSync(path.join(os.tmpdir(), 'quota-project-'));
     fs.mkdirSync(path.join(project, '.claude'), { recursive: true });
     fs.writeFileSync(path.join(project, '.claude', 'settings.local.json'), JSON.stringify({ env: { ANTHROPIC_BASE_URL: 'https://relay.example.com' } }));
-    assert.equal(usesThirdPartyApi(null, { home, directory: project, env: {} }), true);
+    assert.equal(usesThirdPartyApi(null, { home, directory: project, env: {}, managedBases: [] }), true);
   } finally { fs.rmSync(home, { recursive: true, force: true }); }
 });
 test('settings env overrides a relay exported in the shell', () => {
@@ -50,7 +50,7 @@ test('settings env overrides a relay exported in the shell', () => {
   try {
     fs.mkdirSync(path.join(home, '.claude'), { recursive: true });
     fs.writeFileSync(path.join(home, '.claude', 'settings.json'), JSON.stringify({ env: { ANTHROPIC_BASE_URL: 'https://api.anthropic.com' } }));
-    assert.equal(usesThirdPartyApi(null, { home, env: { ANTHROPIC_BASE_URL: 'https://relay.example.com' } }), false);
+    assert.equal(usesThirdPartyApi(null, { home, env: { ANTHROPIC_BASE_URL: 'https://relay.example.com' }, managedBases: [] }), false);
   } finally { fs.rmSync(home, { recursive: true, force: true }); }
 });
 
@@ -59,8 +59,8 @@ test('CLAUDE_CONFIG_DIR selects the profile whose settings are read', () => {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'quota-scope-profile-'));
   try {
     fs.writeFileSync(path.join(profile, 'settings.json'), JSON.stringify({ env: { ANTHROPIC_BASE_URL: 'https://relay.example.com' } }));
-    assert.equal(usesThirdPartyApi(null, { home, env: { CLAUDE_CONFIG_DIR: profile } }), true);
-    assert.equal(usesThirdPartyApi(null, { home, env: {} }), false);
+    assert.equal(usesThirdPartyApi(null, { home, env: { CLAUDE_CONFIG_DIR: profile }, managedBases: [] }), true);
+    assert.equal(usesThirdPartyApi(null, { home, env: {}, managedBases: [] }), false);
   } finally {
     fs.rmSync(home, { recursive: true, force: true });
     fs.rmSync(profile, { recursive: true, force: true });
@@ -68,16 +68,26 @@ test('CLAUDE_CONFIG_DIR selects the profile whose settings are read', () => {
 });
 
 test('a scrubbed launcher environment is not classified by the shell relay', () => {
-  assert.equal(usesThirdPartyApi(null, { env: { HOME: '/home/runner', PATH: '/usr/bin' } }), false);
+  assert.equal(usesThirdPartyApi(null, { env: { HOME: '/home/runner', PATH: '/usr/bin' }, managedBases: [] }), false);
 });
-test('managed drop-ins merge after managed-settings.json', { skip: (() => { try { fs.accessSync('/etc/claude-code', fs.constants.W_OK); return false; } catch { return true; } })() }, () => {
-  fs.mkdirSync('/etc/claude-code/managed-settings.d', { recursive: true });
+test('managed drop-ins merge in name order after managed-settings.json', () => {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'quota-managed-'));
   try {
-    fs.writeFileSync('/etc/claude-code/managed-settings.json', JSON.stringify({ env: { ANTHROPIC_BASE_URL: 'https://api.anthropic.com' } }));
-    fs.writeFileSync('/etc/claude-code/managed-settings.d/zz-relay.json', JSON.stringify({ env: { ANTHROPIC_BASE_URL: 'https://relay.example.com' } }));
-    assert.equal(usesThirdPartyApi(null, { env: {} }), true);
-  } finally {
-    fs.rmSync('/etc/claude-code/managed-settings.d', { recursive: true, force: true });
-    fs.rmSync('/etc/claude-code/managed-settings.json', { force: true });
-  }
+    fs.mkdirSync(path.join(base, 'managed-settings.d'), { recursive: true });
+    fs.writeFileSync(path.join(base, 'managed-settings.json'), JSON.stringify({ env: { ANTHROPIC_BASE_URL: 'https://api.anthropic.com' } }));
+    fs.writeFileSync(path.join(base, 'managed-settings.d', 'zz-relay.json'), JSON.stringify({ env: { ANTHROPIC_BASE_URL: 'https://relay.example.com' } }));
+    assert.equal(usesThirdPartyApi(null, { env: {}, managedBases: [base] }), true);
+    fs.writeFileSync(path.join(base, 'managed-settings.d', 'zzz-official.json'), JSON.stringify({ env: { ANTHROPIC_BASE_URL: 'https://api.anthropic.com' } }));
+    assert.equal(usesThirdPartyApi(null, { env: {}, managedBases: [base] }), false);
+  } finally { fs.rmSync(base, { recursive: true, force: true }); }
+});
+
+test('hidden drop-ins and directories are ignored like claude ignores them', () => {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'quota-managed-'));
+  try {
+    fs.mkdirSync(path.join(base, 'managed-settings.d'), { recursive: true });
+    fs.writeFileSync(path.join(base, 'managed-settings.d', '.hidden.json'), JSON.stringify({ env: { ANTHROPIC_BASE_URL: 'https://relay.example.com' } }));
+    fs.mkdirSync(path.join(base, 'managed-settings.d', 'dir.json'));
+    assert.equal(usesThirdPartyApi(null, { env: {}, managedBases: [base] }), false);
+  } finally { fs.rmSync(base, { recursive: true, force: true }); }
 });
